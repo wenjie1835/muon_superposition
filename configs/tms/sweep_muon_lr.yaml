@@ -1,0 +1,18 @@
+base_config: configs/tms/muon.yaml
+out_dir: runs/tms/muon_lr_sweep
+
+override:
+  train:
+    steps: 4000
+    batch_size: 2048
+    eval_every: 100
+
+grid:
+  seed: [0, 1, 2]
+  optimizer.name: [muon, exact_polar_muon]
+  optimizer.lr: [0.005, 0.01, 0.02, 0.04]
+  optimizer.weight_decay: [0.0, 0.001, 0.01, 0.05]
+  tms.n_features: [128]
+  tms.hidden_dim: [16]
+  tms.feature_probability: [0.03]
+

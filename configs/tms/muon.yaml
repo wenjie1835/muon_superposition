@@ -1,0 +1,33 @@
+seed: 0
+device: auto
+out_dir: runs/tms
+
+tms:
+  n_features: 128
+  hidden_dim: 16
+  feature_probability: 0.03
+  value_distribution: uniform
+  importance: geometric
+  min_importance: 0.05
+  init_scale: 0.02
+  relu_output: true
+
+train:
+  steps: 5000
+  batch_size: 2048
+  eval_every: 100
+  eval_batch_size: 4096
+
+optimizer:
+  name: muon
+  lr: 0.02
+  momentum: 0.95
+  weight_decay: 0.01
+  nesterov: true
+  ns_steps: 5
+  spectral_scale: true
+
+metrics:
+  represented_threshold: 0.01
+  ablation_max_features: 64
+
