@@ -21,8 +21,10 @@ from muon_superposition.metrics import (
 from muon_superposition.optimizers import build_optimizer
 from muon_superposition.tms import (
     SparseFeatureGenerator,
+    SpikedSparseFeatureGenerator,
     ToySuperpositionModel,
     make_importance,
+    make_spiked_importance,
     weighted_mse,
 )
 
@@ -56,6 +58,7 @@ def evaluate(
     last_update: torch.Tensor | None,
     represented_threshold: float,
     ablation_max_features: int | None,
+    data_metrics: dict[str, float] | None = None,
 ) -> dict[str, float | int]:
     batch = generator.sample(batch_size)
     recon = model(batch.x)
@@ -71,6 +74,8 @@ def evaluate(
             represented_threshold=represented_threshold,
         )
     )
+    if data_metrics:
+        metrics.update(data_metrics)
     if ablation_max_features != 0:
         deltas = exact_feature_ablation_contributions(
             model,
@@ -97,18 +102,48 @@ def run(config: dict[str, Any]) -> Path:
         init_scale=float(tms_cfg.get("init_scale", 0.02)),
         relu_output=bool(tms_cfg.get("relu_output", True)),
     ).to(device)
-    importance = make_importance(
-        n_features=model.n_features,
-        kind=tms_cfg.get("importance", "geometric"),
-        min_importance=float(tms_cfg.get("min_importance", 0.05)),
-        device=device,
-    )
-    generator = SparseFeatureGenerator(
-        n_features=model.n_features,
-        feature_probability=tms_cfg.get("feature_probability", 0.03),
-        value_distribution=tms_cfg.get("value_distribution", "uniform"),
-        device=device,
-    )
+    generator_name = tms_cfg.get("generator", "sparse")
+    if generator_name == "spiked_sparse":
+        signal_dim = int(tms_cfg["signal_dim"])
+        generator = SpikedSparseFeatureGenerator(
+            n_features=model.n_features,
+            signal_dim=signal_dim,
+            covariate_snr=float(tms_cfg.get("covariate_snr", 1.0)),
+            feature_probability=float(tms_cfg.get("feature_probability", 0.03)),
+            noise_feature_probability=tms_cfg.get("noise_feature_probability"),
+            value_distribution=tms_cfg.get("value_distribution", "uniform"),
+            device=device,
+        )
+        if tms_cfg.get("importance", "spiked") == "spiked":
+            importance = make_spiked_importance(
+                n_features=model.n_features,
+                signal_dim=signal_dim,
+                noise_importance=float(tms_cfg.get("noise_importance", 0.0)),
+                device=device,
+            )
+        else:
+            importance = make_importance(
+                n_features=model.n_features,
+                kind=tms_cfg.get("importance", "geometric"),
+                min_importance=float(tms_cfg.get("min_importance", 0.05)),
+                device=device,
+            )
+    elif generator_name == "sparse":
+        importance = make_importance(
+            n_features=model.n_features,
+            kind=tms_cfg.get("importance", "geometric"),
+            min_importance=float(tms_cfg.get("min_importance", 0.05)),
+            device=device,
+        )
+        generator = SparseFeatureGenerator(
+            n_features=model.n_features,
+            feature_probability=tms_cfg.get("feature_probability", 0.03),
+            value_distribution=tms_cfg.get("value_distribution", "uniform"),
+            device=device,
+        )
+    else:
+        raise ValueError(f"Unknown tms.generator: {generator_name}")
+    data_metrics = generator.diagnostics()
     optimizer = _make_optimizer(model, config)
 
     run_name = config.get("run_name") or (
@@ -144,6 +179,7 @@ def run(config: dict[str, Any]) -> Path:
                     last_update=last_update,
                     represented_threshold=represented_threshold,
                     ablation_max_features=ablation_max_features,
+                    data_metrics=data_metrics,
                 )
             )
 
@@ -186,4 +222,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

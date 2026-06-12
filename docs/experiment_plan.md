@@ -87,6 +87,19 @@ Decision criterion to move on:
 
 Muon should show both higher update entropy and earlier feature recruitment in at least one robust regime. If only loss improves, add more ablations before scaling.
 
+## Stage 1b: SNR-Controlled Spiked Covariates
+
+Use [SNR-controlled experiment plan](snr_experiment_plan.md) after the baseline TMS runs. This introduces a paper-inspired spiked covariate generator with a signal subspace, a nuisance/noise subspace, and an explicit `covariate_snr` control.
+
+The key test is whether Muon's relative efficiency is a threshold function of effective dimension:
+
+```text
+paper-SNR r high -> lower effective dimension -> useful gradients concentrated in top directions
+paper-SNR r low -> higher effective dimension -> useful gradients spread across many directions
+```
+
+If Muon helps because it flattens update spectra, the cleaner prediction is that Muon should help more in the high-effective-dimension regime, while AdamW should be competitive or better when the useful signal is concentrated in a few leading singular directions.
+
 ## Stage 2: Synthetic Transformer
 
 Construct or reuse a small Transformer task with planted sparse latent features. Examples:
@@ -153,4 +166,3 @@ If update spectral entropy explains a meaningful fraction of Muon's efficiency a
 - Wall-clock: Muon may cost more per step depending on implementation.
 - Equal-step bias: compare equal-loss checkpoints too.
 - Polysemanticity proxy risk: use causal ablations, not only interference.
-

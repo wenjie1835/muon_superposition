@@ -1,0 +1,35 @@
+seed: 0
+device: auto
+out_dir: runs/tms/spiked_snr
+
+tms:
+  generator: spiked_sparse
+  n_features: 128
+  hidden_dim: 16
+  signal_dim: 16
+  covariate_snr: 1.0
+  feature_probability: 0.03
+  noise_feature_probability: 0.03
+  value_distribution: uniform
+  importance: spiked
+  noise_importance: 0.0
+  init_scale: 0.02
+  relu_output: true
+
+train:
+  steps: 6000
+  batch_size: 2048
+  eval_every: 100
+  eval_batch_size: 4096
+
+optimizer:
+  name: adamw
+  lr: 0.003
+  betas: [0.9, 0.999]
+  eps: 0.00000001
+  weight_decay: 0.001
+
+metrics:
+  represented_threshold: 0.01
+  ablation_max_features: 64
+

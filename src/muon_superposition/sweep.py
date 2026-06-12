@@ -15,7 +15,7 @@ def _set_dotted(config: dict[str, Any], dotted_key: str, value: Any) -> None:
     current = config
     for key in keys[:-1]:
         current = current.setdefault(key, {})
-    current[keys[-1]] = value
+    current[keys[-1]] = deepcopy(value)
 
 
 def _label_value(key: str, value: Any) -> str:

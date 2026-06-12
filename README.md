@@ -72,6 +72,7 @@ ExactPolarMuon resembles or improves on Muon
 ## Documentation
 
 - [Experiment plan](docs/experiment_plan.md)
+- [SNR-controlled experiment plan](docs/snr_experiment_plan.md)
 - [Metrics guide](docs/metrics.md)
 - [Server runbook](docs/server_runbook.md)
 - [LLM scaling plan](docs/llm_scaling_plan.md)

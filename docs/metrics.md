@@ -40,3 +40,13 @@ For each run, compute:
 
 Then compare optimizers across seeds. This is often more interpretable than final-step metrics.
 
+## Data Effective Dimension
+
+SNR-controlled runs add:
+
+- `data_covariate_snr`: paper-style signal-to-noise scale `r`
+- `data_effective_dim_paper`: `max(signal_dim, n_features / r^2)`
+- `data_participation_dim`: covariance participation-ratio proxy
+- `data_isotropy_score`: `data_participation_dim / n_features`
+
+Interpretation: larger paper-SNR means more anisotropic, lower-effective-dimensional data. Larger `data_isotropy_score` means the covariance spectrum is flatter.
